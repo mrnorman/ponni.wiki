@@ -13,5 +13,5 @@ Machine Learning is notorious for overloading terms in different contexts. Below
 * **Model**: A collection of layers that passes states from one layer to the next until the final layer produces the batched output.
 * **Batch Parallel**: Parallelize the model only over the batch dimension.
   - In Batch Parallel inferencing, the batch dimension of a "state" is the fastest varying or second dimension of the state tensor.
-* **Batch-Row Parallel*: Parallelize the model over batches **and** "rows" or outputs
+* **Batch-Row Parallel**: Parallelize the model over batches **and** "rows" or outputs
   - In Batch-Row Parallel inferencing, the batch dimension of a "state" is the slowest varying or first dimension of the state tensor.
