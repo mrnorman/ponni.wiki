@@ -9,8 +9,9 @@ An example of creating a combined DenseNet and ResNet is given below. This isn't
 
 ```C++
 #include "ponni.h"
+#include "ponni_load_h5_weights.h"
 
-int main( int argc , char **argv ) { 
+int main( int argc , char **argv ) {
   yakl::init();
   {
     using ponni::create_inference_model;
@@ -19,71 +20,75 @@ int main( int argc , char **argv ) {
     using ponni::Relu;
     using ponni::Save_State;
     using ponni::Binop_Add;
-    using ponni::Binop_Concatenate;
-    using ponni::real1d;  // All "real1d" and "real2d" arrays are in
-                          //   GPU device memory, not host memory.
-    using ponni::real2d;
-    using yakl::c::parallel_for;
-    using yakl::c::Bounds;
 
-    // Create the layers. Each layer has its own constructor API.
-    Matvec               layer0 ( real2d("matrix_1",12,10) );
-    Bias                 layer1 ( real1d("bias_1",10) )     ;   
-    Relu                 layer2 ( 10 , 0.1 )                ; // Leaky ReLU
-    Save_State<0>        layer3 ( 10 )                      ; // Save output of layer2
-                                                              //   into saved index 0.
-    Matvec               layer4 ( real2d("matrix_2",10,10) );
-    Bias                 layer5 ( real1d("bias_2",10) )     ;   
-    Relu                 layer6 ( 10 , 0.1 )                ; // Leaky ReLU
-    Binop_Add<0>         layer7 ( 10 )                      ; // Output of layer2 added
-                                                              //   to output of layer6.
-    Matvec               layer8 ( real2d("matrix_2",10,20) );
-    Bias                 layer9 ( real1d("bias_2",20) )     ;   
-    Relu                 layer10( 20 , 0.1 )                ; // Leaky ReLU
-    Save_State<0>        layer11( 20 )                      ; // Save output of layer11
-                                                              //   into saved index 0.
-                                                              // Reusing indices reduces
-                                                              //   memory usage.
-    Matvec               layer12( real2d("matrix_3",20,8) ) ; 
-    Bias                 layer13( real1d("bias_3",8) )      ;   
-    Relu                 layer14( 8 , 0.1 )                 ; // Leaky ReLU
-    Binop_Concatenate<0> layer15( 8 , 28 )                  ; // Output of layer11
-                                                              //   concatenated after
-                                                              //   output of layer 14.
-    Matvec               layer16( real2d("matrix_4",28,4) ) ; 
-    Bias                 layer17( real1d("bias_4",4) )      ;   
+    std::string fname = "supercell_micro_PyTorch_ResNet_1000000_Nneu5_modelparameters.h5";
 
-    // Load weights into layers 0, 1, 4, 5, 8, 9, 12, 13, 16, 17 from a file
-    // Matrices must be in column,row format; not in row,column format
-    // This is the default ordering for Keras saved weights hdf5 files
-    // You must pay attention to the ordering for the weights you save from other libraries
+    // Create layers & load weights
+    bool transpose = true;
+    ponni::Matvec matvec_1( ponni::load_h5_weights<2>( fname , "/" , "0.0.0.0.1.weight"            , transpose ) );
+    ponni::Bias   bias_1  ( ponni::load_h5_weights<1>( fname , "/" , "0.0.0.0.1.bias"              , transpose ) );
+    ponni::Matvec matvec_2( ponni::load_h5_weights<2>( fname , "/" , "0.0.0.2.sequential.0.weight" , transpose ) );
+    ponni::Bias   bias_2  ( ponni::load_h5_weights<1>( fname , "/" , "0.0.0.2.sequential.0.bias"   , transpose ) );
+    ponni::Matvec matvec_3( ponni::load_h5_weights<2>( fname , "/" , "0.0.2.sequential.0.weight"   , transpose ) );
+    ponni::Bias   bias_3  ( ponni::load_h5_weights<1>( fname , "/" , "0.0.2.sequential.0.bias"     , transpose ) );
+    ponni::Matvec matvec_4( ponni::load_h5_weights<2>( fname , "/" , "0.2.sequential.0.weight"     , transpose ) );
+    ponni::Bias   bias_4  ( ponni::load_h5_weights<1>( fname , "/" , "0.2.sequential.0.bias"       , transpose ) );
+    ponni::Matvec matvec_5( ponni::load_h5_weights<2>( fname , "/" , "2.weight"                    , transpose ) );
+    ponni::Bias   bias_5  ( ponni::load_h5_weights<1>( fname , "/" , "2.bias"                      , transpose ) );
 
     // Create an inference model to perform batched forward predictions
-    // You must place the layers yourself in this fashion. PONNI wraps these in std::tuple
-    //   to create an efficient model resolved at compile time with templates.
-    auto model = create_inference_model( layer0  , layer1  , layer2  , layer3  , layer4  ,
-                                         layer5  , layer6  , layer7  , layer8  , layer9  ,
-                                         layer10 , layer11 , layer12 , layer13 , layer14 ,
-                                         layer15 , layer16 , layer17 );
+    auto inference = create_inference_model( matvec_1           ,
+                                             bias_1             ,
+                                             Relu( 5 , 0.1 )    ,
+                                             Save_State<0>( 5 ) ,
+                                             matvec_2           ,
+                                             bias_2             ,
+                                             Relu( 5 , 0.1 )    ,
+                                             Binop_Add<0>( 5 )  ,
+                                             Save_State<0>( 5 ) ,
+                                             matvec_3           ,
+                                             bias_3             ,
+                                             Relu( 5 , 0.1 )    ,
+                                             Binop_Add<0>( 5 )  ,
+                                             Save_State<0>( 5 ) ,
+                                             matvec_4           ,
+                                             bias_4             ,
+                                             Relu( 5 , 0.1 )    ,
+                                             Binop_Add<0>( 5 )  ,
+                                             matvec_5           ,
+                                             bias_5             );
                                                    
-    model.validate()       // Ensure inputs and outputs all match up & layer weights
-                           //   are allocated.
-    model.print()          // Prints basic information about each layer to stdout
-    model.print_verbose(); // Prints detailed information about each layer to stdout
+    inference.validate();
+    inference.print_verbose();
 
-    // Create arrays for inputs 
-    int batch_size = [number of inputs you want to inference];
-    real2d inputs ("inputs",12,num_batches);
-    
-    // Populate inputs on the GPU, or populate inputs on the host and transfer to the GPU
-    
-    // Run the model, parallelizing the batch index only on the GPU.
-    // The entire model runs in a single GPU kernel.
-    // The output real2d array is created, allocated, and populated for you.
-    // It exists in GPU device memory.
-    real2d outputs = model.batch_parallel( inputs );
-    
-    // Do whatever you want with the model outputs here
+    yakl::Array<float,2,yakl::memHost,yakl::styleC> inputs("inputs",12,1);
+    inputs( 0,0) = 5.0881004e-01;
+    inputs( 1,0) = 4.7892904e-01;
+    inputs( 2,0) = 4.5426106e-01;
+    inputs( 3,0) = 6.0255572e-02;
+    inputs( 4,0) = 4.8558313e-02;
+    inputs( 5,0) = 3.7994046e-02;
+    inputs( 6,0) = 1.2056435e-04;
+    inputs( 7,0) = 6.2740257e-04;
+    inputs( 8,0) = 3.4187301e-03;
+    inputs( 9,0) = 1.3450217e-03;
+    inputs(10,0) = 4.2994076e-04;
+    inputs(11,0) = 6.0875832e-06;
+
+    // Perform a batched inference
+    auto outputs = inference.batch_parallel( inputs.createDeviceCopy() );
+
+    auto out_host = outputs.createHostCopy();
+
+    std::cout << "Absolute difference for Output 1: " << std::abs( out_host(0,0) - ( 4.75395530e-01) ) << std::endl;
+    std::cout << "Absolute difference for Output 2: " << std::abs( out_host(1,0) - ( 4.74427342e-02) ) << std::endl;
+    std::cout << "Absolute difference for Output 3: " << std::abs( out_host(2,0) - ( 4.08545136e-04) ) << std::endl;
+    std::cout << "Absolute difference for Output 4: " << std::abs( out_host(3,0) - (-1.02701783e-03) ) << std::endl;
+
+    if ( std::abs( out_host(0,0) - ( 4.75395530e-01) ) > 1.e-6 ) yakl::yakl_throw("ERROR Output 1 diff too large");
+    if ( std::abs( out_host(1,0) - ( 4.74427342e-02) ) > 1.e-6 ) yakl::yakl_throw("ERROR Output 2 diff too large");
+    if ( std::abs( out_host(2,0) - ( 4.08545136e-04) ) > 1.e-6 ) yakl::yakl_throw("ERROR Output 3 diff too large");
+    if ( std::abs( out_host(3,0) - (-1.02701783e-03) ) > 1.e-6 ) yakl::yakl_throw("ERROR Output 4 diff too large");
   }
   yakl::finalize();
 }
