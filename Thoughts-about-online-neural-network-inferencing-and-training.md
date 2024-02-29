@@ -37,17 +37,18 @@
   - Can do a single-kernel or in-kernel inferencing on as many batches as you want using as many model ensembles as you want
 ```C++
     // Create layers & load weights
+    using ponni::load_h5_weights;
     bool transpose = true;
-    ponni::Matvec<float> matvec_1( ponni::load_h5_weights<2>( fname , "/" , "0.0.0.0.1.weight"            , transpose ) );
-    ponni::Bias  <float> bias_1  ( ponni::load_h5_weights<1>( fname , "/" , "0.0.0.0.1.bias"              , transpose ) );
-    ponni::Matvec<float> matvec_2( ponni::load_h5_weights<2>( fname , "/" , "0.0.0.2.sequential.0.weight" , transpose ) );
-    ponni::Bias  <float> bias_2  ( ponni::load_h5_weights<1>( fname , "/" , "0.0.0.2.sequential.0.bias"   , transpose ) );
-    ponni::Matvec<float> matvec_3( ponni::load_h5_weights<2>( fname , "/" , "0.0.2.sequential.0.weight"   , transpose ) );
-    ponni::Bias  <float> bias_3  ( ponni::load_h5_weights<1>( fname , "/" , "0.0.2.sequential.0.bias"     , transpose ) );
-    ponni::Matvec<float> matvec_4( ponni::load_h5_weights<2>( fname , "/" , "0.2.sequential.0.weight"     , transpose ) );
-    ponni::Bias  <float> bias_4  ( ponni::load_h5_weights<1>( fname , "/" , "0.2.sequential.0.bias"       , transpose ) );
-    ponni::Matvec<float> matvec_5( ponni::load_h5_weights<2>( fname , "/" , "2.weight"                    , transpose ) );
-    ponni::Bias  <float> bias_5  ( ponni::load_h5_weights<1>( fname , "/" , "2.bias"                      , transpose ) );
+    ponni::Matvec<float> matvec_1( load_h5_weights<2>( fname , "/" , "0.0.0.0.1.weight"            , transpose ) );
+    ponni::Bias  <float> bias_1  ( load_h5_weights<1>( fname , "/" , "0.0.0.0.1.bias"              , transpose ) );
+    ponni::Matvec<float> matvec_2( load_h5_weights<2>( fname , "/" , "0.0.0.2.sequential.0.weight" , transpose ) );
+    ponni::Bias  <float> bias_2  ( load_h5_weights<1>( fname , "/" , "0.0.0.2.sequential.0.bias"   , transpose ) );
+    ponni::Matvec<float> matvec_3( load_h5_weights<2>( fname , "/" , "0.0.2.sequential.0.weight"   , transpose ) );
+    ponni::Bias  <float> bias_3  ( load_h5_weights<1>( fname , "/" , "0.0.2.sequential.0.bias"     , transpose ) );
+    ponni::Matvec<float> matvec_4( load_h5_weights<2>( fname , "/" , "0.2.sequential.0.weight"     , transpose ) );
+    ponni::Bias  <float> bias_4  ( load_h5_weights<1>( fname , "/" , "0.2.sequential.0.bias"       , transpose ) );
+    ponni::Matvec<float> matvec_5( load_h5_weights<2>( fname , "/" , "2.weight"                    , transpose ) );
+    ponni::Bias  <float> bias_5  ( load_h5_weights<1>( fname , "/" , "2.bias"                      , transpose ) );
     // Create an inference model to perform batched forward predictions
     auto inference = create_inference_model( matvec_1                       ,
                                              bias_1                         ,
