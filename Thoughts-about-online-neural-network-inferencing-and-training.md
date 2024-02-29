@@ -34,6 +34,7 @@
        - Pre-processing adds to workflow concerns, and JIT harms performance for the first model inference call
 
 * Portable Online Neural Network Inferencing (PONNI) is a nascent custom low-latency library
+  - Can do a single-kernel or in-kernel inferencing on as many batches as you want using as many model ensembles as you want
 ```C++
     // Create layers & load weights
     bool transpose = true;
@@ -47,7 +48,6 @@
     ponni::Bias  <float> bias_4  ( ponni::load_h5_weights<1>( fname , "/" , "0.2.sequential.0.bias"       , transpose ) );
     ponni::Matvec<float> matvec_5( ponni::load_h5_weights<2>( fname , "/" , "2.weight"                    , transpose ) );
     ponni::Bias  <float> bias_5  ( ponni::load_h5_weights<1>( fname , "/" , "2.bias"                      , transpose ) );
-
     // Create an inference model to perform batched forward predictions
     auto inference = create_inference_model( matvec_1                       ,
                                              bias_1                         ,
@@ -69,11 +69,15 @@
                                              Binop_Add <0,float>( 5 )       ,
                                              matvec_5                       ,
                                              bias_5                         );
-    inference.validate();
-    inference.print();
+    inference.validate();  // Ensure layers match in size for inputs and outputs
+    inference.print();     // Print metadata about the model, layers, trainable parameters, etc.
+    // Do inferencing in a single kernel with inputs and outputs on the GPU
     auto outputs = inference.forward_batch_parallel( inputs );
+    // Do inferencing inside a kernel with other computations
     yakl::c::parallel_for( YAKL_AUTO_LABEL() , yakl::c::SimpleBounds<2>(1,1) ,
                                                YAKL_LAMBDA (int ibatch, int iens) {
+      // Processing and loading of inputs for this batch and model ensemble index
       model.forward_batch_parallel_in_kernel( inputs , outputs , model.params , ibatch , iens );
+      // Do things with the outputs from this batch an model ensemble index
     });
 ```
