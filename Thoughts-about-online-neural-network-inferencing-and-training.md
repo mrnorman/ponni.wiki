@@ -104,3 +104,7 @@
   - But these are not often used for NNs, so the field hasn't advanced as quickly as gradient descent algorithms
   - We're talking things like Particle Swarm, Evolutionary Algorithms, Wind-Driven Optimization, Fractal searches, and things like that
 * Currently, PONNI supports a native model ensemble dimension to thread over in parallel to test many different models at once for stochastic search algorithms to use
+* Motivating cases include:
+  - Optimizing limiting algorithms like WENO or PPM to a specific application to give the best answer
+  - Optimizing local heuristics of a new physical parameterization for a specific application
+  - Basically anything with relatively few tuning parameters that need to react to local conditions optimally
