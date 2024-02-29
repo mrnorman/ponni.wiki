@@ -108,3 +108,12 @@
   - Optimizing limiting algorithms like WENO or PPM to a specific application to give the best answer
   - Optimizing local heuristics of a new physical parameterization for a specific application
   - Basically anything with relatively few tuning parameters that need to react to local conditions optimally
+
+## Final thought on safe in-loop NN Deployment
+* The safest option for NNs is to use them to predict tunable parameters of another model in a way that adapts to local conditions
+  - You can put known physical bounds on the parameter
+  - The ultimate project is something you can trust because it's at least **known**
+  - Think of this as physics-**constrained** NNs instead of physics-**informed**
+* You will inevitably see out-of-sample inputs in real deployment
+* Most of our systems are non-linear and tend to **rapidly** depart from training data even with the smallest of biases
+* Projecting NN predictions onto known PDEs and known parameterizations is likely the safest way to feel more confident with the end result.
