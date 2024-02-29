@@ -87,3 +87,18 @@
       // Do things with the outputs from this batch an model ensemble index
     });
 ```
+
+## Online Training
+* Online training for large models can be done with a python process farm
+* For very small, integrated neural networks, however, it can be quite difficult
+  * Often, you'll do a lot with the NN outputs before you can calculate a cost function
+  * Back-propagating through a lot of arbitrary code isn't easy
+    - You could rewrite in a language that allows backward-mode automatic differentiation
+    - But that's very labor intensive for large amounts of code, and it may harm readability for project scientists
+  * Also, Stochastic Gradient Descent relies heavily on iterating over mini-batches and **updating the model** after each mini-batch
+    - This isn't often easy for tightly integrated NNs, which tend to operate on a single grid of data at a time
+    - It's not immediately clear how one would change the model for each "mini-batch" in a generic code
+* Therefore, stochastic searches are likely going to be necessary
+  - But these are not often used for NNs, so the field hasn't advanced as quickly as gradient descent algorithms
+  - We're talking things like Particle Swarm, Evolutionary Algorithms, Wind-Driven Optimization, Fractal searches, and things like that
+* Currently, PONNI supports a native model ensemble dimension to thread over in parallel to test many different models at once for stochastic search algorithms to use
