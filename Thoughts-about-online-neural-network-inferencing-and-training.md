@@ -96,6 +96,8 @@
     - You could rewrite in a language that allows backward-mode automatic differentiation
     - But that's very labor intensive for large amounts of code, and it may harm readability for project scientists
   * Also, Stochastic Gradient Descent relies heavily on iterating over mini-batches and **updating the model** after each mini-batch
+    - Without this, the speed of convergence of GD algorithms **significantly** decreases
+    - Without this, the likelihood of getting stuck in a poor local minimum also increases
     - This isn't often easy for tightly integrated NNs, which tend to operate on a single grid of data at a time
     - It's not immediately clear how one would change the model for each "mini-batch" in a generic code
 * Therefore, stochastic searches are likely going to be necessary
