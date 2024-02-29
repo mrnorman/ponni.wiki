@@ -36,13 +36,14 @@
 * Portable Online Neural Network Inferencing (PONNI) is a nascent custom low-latency library
   - Can do a single-kernel or in-kernel inferencing on as many batches as you want using as many model ensembles as you want
 ```C++
-    // Create layers & load weights
     using ponni::load_h5_weights;
     using ponni::Matvec;
     using ponni::Bias;
     using ponni::Save_State;
     using ponni::Binop_Add;
-    bool transpose = true;
+    using ponni::create_inference_model;
+    // Create layers & load weights
+    bool transpose = true;   // PyTorch transposes their weight index ordering compared to Keras
     Matvec<float> matvec_1( load_h5_weights<2>( fname , "/" , "0.0.0.0.1.weight"            , transpose ) );
     Bias  <float> bias_1  ( load_h5_weights<1>( fname , "/" , "0.0.0.0.1.bias"              , transpose ) );
     Matvec<float> matvec_2( load_h5_weights<2>( fname , "/" , "0.0.0.2.sequential.0.weight" , transpose ) );
